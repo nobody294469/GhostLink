@@ -6,6 +6,7 @@
    It uses uart.c (serial + clock) and ghostlink.c (protocol).
    There is no operating system: this one loop is the whole "scheduler".
    ==================================================================== */
+#include "board.h"
 #include "uart.h"
 #include "ghostlink.h"
 
