@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PC dependencies
+        run: pip install -r pc/requirements.txt
+      - name: Run offline tests
+        run: python -B pc/test_offline.py
+
+  firmware-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Arm GNU Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi
+      - name: Build firmware
+        working-directory: firmware
+        run: |
+          mkdir -p build
+          arm-none-eabi-gcc \
+            -mcpu=cortex-m0plus -mthumb -Os -g -Wall -Wextra \
+            -ffreestanding -ffunction-sections -fdata-sections \
+            --specs=nano.specs -nostartfiles -Wl,--gc-sections \
+            -T stm32g0b1.ld -Wl,-Map=build/ghostlink.map \
+            startup.c uart.c ghostlink.c main.c -o build/ghostlink.elf
+          arm-none-eabi-size build/ghostlink.elf

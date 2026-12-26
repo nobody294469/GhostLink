@@ -1,0 +1,15 @@
+# Firmware build outputs
+firmware/build/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# IDE & OS
+.vscode/
+.DS_Store
+
+# Logs (keep reference logs in logs/ tracked)
+*.log
+!logs/*.log
