@@ -32,9 +32,10 @@ jobs:
         run: |
           mkdir -p build
           arm-none-eabi-gcc \
-            -mcpu=cortex-m0plus -mthumb -Os -g -Wall -Wextra \
+            -mcpu=cortex-m0plus -mthumb -Os -g -Wall -Wextra -Werror \
             -ffreestanding -ffunction-sections -fdata-sections \
             --specs=nano.specs -nostartfiles -Wl,--gc-sections \
             -T stm32g0b1.ld -Wl,-Map=build/ghostlink.map \
             startup.c uart.c ghostlink.c main.c -o build/ghostlink.elf
           arm-none-eabi-size build/ghostlink.elf
+          arm-none-eabi-objcopy -O binary build/ghostlink.elf build/ghostlink.bin

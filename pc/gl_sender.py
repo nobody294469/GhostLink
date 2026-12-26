@@ -20,7 +20,7 @@
 # FILES IT USES
 #   gl_protocol (frame format, encode, StreamParser).
 #   Used by: gl_faults (subclass that injects faults), gl_file (file
-#   transfer), ghostlink_app, hw_test, led_probe and test_offline.
+#   transfer), ghostlink_app, hw_test and test_offline.
 # =====================================================================
 """GhostLinkPC: Stop-and-Wait ARQ sender over a serial port.
 

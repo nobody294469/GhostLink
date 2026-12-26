@@ -42,10 +42,18 @@ void Reset_Handler(void)
 // Landing place for any interrupt or fault that has no handler of its own: stops forever.
 void Default_Handler(void) { for (;;) { } }
 
+// HardFault triggers a Cortex-M0+ system reset via SCB->AIRCR (VECTKEY 0x05FA | SYSRESETREQ).
+void HardFault_Handler(void)
+{
+    __asm volatile ("dsb" ::: "memory");
+    *(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u;
+    __asm volatile ("dsb" ::: "memory");
+    for (;;) { }
+}
+
 // weak = "use this unless another file defines a real function with the same name".
 // alias = this name is just another name for Default_Handler.
 void NMI_Handler(void)        __attribute__((weak, alias("Default_Handler")));   // non-maskable interrupt
-void HardFault_Handler(void)  __attribute__((weak, alias("Default_Handler")));   // serious error (bad memory access...)
 void SVC_Handler(void)        __attribute__((weak, alias("Default_Handler")));   // supervisor call (unused)
 void PendSV_Handler(void)     __attribute__((weak, alias("Default_Handler")));   // OS context switch (unused)
 void SysTick_Handler(void)    __attribute__((weak, alias("Default_Handler")));   // replaced by the real one in uart.c

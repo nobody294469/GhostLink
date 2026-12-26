@@ -1,7 +1,7 @@
 /* ====================================================================
    uart.h - public interface of the serial (UART) driver in uart.c.
 
-   Other files (ghostlink.c, led.c, main.c) include this header to use the
+   Other files (ghostlink.c, main.c) include this header to use the
    serial port and the millisecond clock. Path of the data:
    PC -> USB -> ST-LINK -> UART (USART2) -> STM32.
    ==================================================================== */

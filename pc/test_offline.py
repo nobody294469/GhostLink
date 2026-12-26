@@ -125,6 +125,9 @@ class FakeBoard:
         payload = data[gp.HEADER_LEN:]
         # A DATA chunk: three cases follow, depending on its SEQ.
         if ptype == gp.DATA:
+            if length == 0:
+                self.reply(gp.NACK, seq, b"\x08")
+                return
             # The right chunk: store it and ACK.
             if seq == self.expected:
                 if self.file_active and len(self.file_buf) + len(payload) > self.file_size:
@@ -356,6 +359,8 @@ def test_rejections():
         check("oversize FILE_START -> NACK 7", e.reason == 7)
     pkt = link.request(gp.READ_REQ, gp.read_req_payload(0, 10))
     check("bad READ_REQ -> NACK 8", pkt.ptype == gp.NACK and pkt.nack_reason == 8)
+    pkt = link.exchange(gp.DATA, 0, b"", (gp.ACK,))
+    check("0-length DATA -> NACK 8", pkt.ptype == gp.NACK and pkt.nack_reason == 8)
     link.reset()
     link.send_data(b"first")
     pkt = link.exchange(gp.DATA, 5, b"x", (gp.ACK,))

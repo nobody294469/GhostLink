@@ -17,7 +17,7 @@
 
    WHY A RING BUFFER?
    At 115200 baud a new byte arrives about every 87 microseconds. The main
-   loop may be busy (sending a reply, blinking the LED) and would miss
+   loop may be busy (sending a reply) and would miss
    bytes. The interrupt is fast, so it parks each byte in a 256-byte FIFO
    array. "Ring" = when the end is reached, the index wraps to 0.
    head = where the interrupt writes next (only the interrupt changes it).
@@ -29,7 +29,7 @@
    HOW IT FITS THE PROJECT
    PC -> USB -> ST-LINK -> UART (USART2, PA2 TX / PA3 RX, 115200 8N1) -> STM32.
    Used by ghostlink.c (reads bytes, sends replies, calls millis()) and
-   main.c (calls uart_init()). led.c also uses millis(). Register names
+   main.c (calls uart_init()). Register names
    come from board.h. The handlers' names must match startup.c's vector
    table, which is how the chip finds them.
    ==================================================================== */
@@ -54,7 +54,7 @@ volatile uint32_t uart_parity_errors;   // USART2 Parity Errors (PE)
 void SysTick_Handler(void) { ms_ticks++; }
 
 // Returns the number of milliseconds since uart_init() started SysTick.
-// Used for timeouts and button debounce. (32-bit: wraps after about 49 days.)
+// Used for frame timeouts. (32-bit: wraps after about 49 days.)
 uint32_t millis(void) { return ms_ticks; }
 
 // USART2 interrupt handler: runs by hardware whenever USART2 raises its interrupt
@@ -147,7 +147,7 @@ void uart_write(const uint8_t *data, uint32_t len)
 }
 
 // Sends a text string such as "GHOSTLINK READY\r\n". Input: s = zero-terminated string.
-// No return value. Sends one character at a time through uart_write().
+// No return value. Computes length and sends in a single uart_write() call.
 void uart_puts(const char *s)
 {
     uint32_t len = 0;

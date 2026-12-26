@@ -94,6 +94,13 @@
 #define SYST_RVR      REG(0xE000E014u)   // Reload Value: the counter counts down from this to 0, then repeats
 #define SYST_CVR      REG(0xE000E018u)   // Current Value: writing any number clears the counter
 
+/* IWDG (Independent Watchdog, clocked by ~32 kHz LSI) */
+#define IWDG_BASE     0x40003000u
+#define IWDG_KR       REG(IWDG_BASE + 0x00)
+#define IWDG_PR       REG(IWDG_BASE + 0x04)
+#define IWDG_RLR      REG(IWDG_BASE + 0x08)
+#define IWDG_SR       REG(IWDG_BASE + 0x0C)
+
 #define SYSCLK_HZ     16000000u   // CPU clock speed: 16 MHz (HSI16)
 #define UART_BAUD     115200u     // serial speed in bits per second (8N1: 8 data bits, no parity, 1 stop bit)
 
@@ -101,5 +108,18 @@
 // "memory" tells the compiler not to move memory accesses across this line.
 // static inline = tiny helper copied into the caller, no real function call.
 static inline void irq_enable(void)  { __asm volatile ("cpsie i" ::: "memory"); }
+
+// Start IWDG with ~2.0 s nominal timeout (32 kHz LSI / 64 = 500 Hz, RLR = 999 -> 1000 ticks = 2.0 s).
+static inline void iwdg_init(void)
+{
+    IWDG_KR = 0xCCCCu;
+    IWDG_KR = 0x5555u;
+    IWDG_PR = 4u;      /* /64 prescaler */
+    IWDG_RLR = 999u;   /* 1000 * 2 ms = 2.0 s nominal */
+    while (IWDG_SR != 0u) { }
+    IWDG_KR = 0xAAAAu;
+}
+
+static inline void iwdg_kick(void) { IWDG_KR = 0xAAAAu; }
 
 #endif

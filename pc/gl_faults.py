@@ -15,7 +15,7 @@
 #
 # FILES IT USES
 #   gl_sender (parent class). Used by: ghostlink_app (fault checkboxes
-#   and demo), hw_test, led_probe and test_offline.
+#   and demo), hw_test and test_offline.
 # =====================================================================
 """FaultyLink: GhostLinkPC plus PC-side fault injection.
 

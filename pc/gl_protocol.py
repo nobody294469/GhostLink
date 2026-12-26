@@ -15,7 +15,7 @@
 #   The firmware (the C code on the board) uses the same frame format.
 #
 # WHO USES THIS FILE
-#   gl_sender, gl_file, gl_faults, ghostlink_app, hw_test, led_probe
+#   gl_sender, gl_file, gl_faults, ghostlink_app, hw_test
 #   and test_offline all import it (usually as "gp").
 #
 # FRAME LAYOUT (numbers longer than 1 byte are little-endian, which

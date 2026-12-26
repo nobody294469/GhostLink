@@ -1,4 +1,4 @@
-/* GhostLink Lite receiver: framing, CRC32, ACK/NACK, Stop-and-Wait sequence logic,
+/* GhostLink receiver: framing, CRC32, ACK/NACK, Stop-and-Wait sequence logic,
    duplicate suppression, 16 KB file buffer, readback and statistics.
    Wire format: docs/PROTOCOL.md */
 
@@ -23,7 +23,6 @@
    PC -> USB -> ST-LINK -> UART -> STM32. uart.c collects the bytes in a ring
    buffer; gl_poll() (called from main.c) pulls them out one by one and feeds
    the receive state machine; complete frames are checked and answered here.
-   led.c shows the result (long flash = file done, counted blinks = error).
    Replies are sent with uart_write() from uart.c.
    ==================================================================== */
 #include "ghostlink.h"

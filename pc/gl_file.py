@@ -16,7 +16,7 @@
 #
 # FILES IT USES
 #   gl_protocol (frames, STATS decoding) and gl_sender (SendFailed, link).
-#   Used by: ghostlink_app, hw_test, led_probe and test_offline.
+#   Used by: ghostlink_app, hw_test and test_offline.
 # =====================================================================
 """File transfer on top of GhostLinkPC: RESET, FILE_START, 64-byte chunks,
 STATS check, READ_REQ readback and SHA-256 comparison (PC side only)."""
